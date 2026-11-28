@@ -4,6 +4,6 @@
 // 3) Pégalas aquí abajo, entre las comillas, y guarda el archivo.
 // Esta clave es pública por diseño: está bien que vaya en la página.
 window.ERP_CONFIG = {
-  supabaseUrl: "PEGA_AQUI_TU_PROJECT_URL",   // ejemplo: https://abcdefghijkl.supabase.co
-  supabaseKey: "PEGA_AQUI_TU_CLAVE_PUBLICA"  // ejemplo: sb_publishable_xxxxxxxx
+  supabaseUrl: "https://ucyizsrvvdhaqqeffryv.supabase.co",   // ejemplo: https://abcdefghijkl.supabase.co
+  supabaseKey: "sb_publishable_FHGgfWKLCcc3qRIbV_fOcQ_WLczoi9C"  // ejemplo: sb_publishable_xxxxxxxx
 };
