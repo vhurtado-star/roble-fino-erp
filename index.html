@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roble Fino ERP</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: un software de gestión real y sobrio, para usarse en una demo en vivo.
+IDEA: el ERP de una fábrica de muebles: barra lateral de módulos, documentos con folio, tablas limpias.
+PICTURE: el propio sistema funcionando; el tablero de inicio con KPIs y flujo de inventario.
+COLOUR and TYPE: carbón #1E2A2F, papel cálido, ámbar madera como acento, verde azulado secundario; Space Grotesk + Inter.
+LAYOUT: barra lateral fija (arriba en celular), encabezado con estado de la base de datos, módulo con formulario y tabla.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ee,#12191c);--panel:light-dark(#fbfaf7,#1a2428);--ink:light-dark(#1e2a2f,#e8eef0);--soft:light-dark(#56636a,#a7b4b9);
+--line:light-dark(#e2dace,#2b3a40);--side:#1e2a2f;--amber:#c9741f;--amberT:light-dark(#9a5410,#f0a65a);--teal:light-dark(#2a7f7a,#5cc2b9);
+--ok:light-dark(#2f7d4f,#6fd39b);--okbg:light-dark(#e1f2e7,#173826);--warn:light-dark(#9a5410,#f0b060);--warnbg:light-dark(#fbe9d2,#3b2a12);--bad:light-dark(#b42318,#ff8a80);--badbg:light-dark(#fde4e1,#3d1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(26px,3vw,34px)}h2{font-size:21px}h3{font-size:17px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside.side{background:var(--side);color:#e8eef0;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 20px}
+.logo{width:36px;height:36px;border-radius:8px;background:var(--amber);display:grid;place-items:center;font:700 18px "Space Grotesk",Inter,sans-serif;color:#1e2a2f;flex:none}
+.brand b{font:700 17px "Space Grotesk",Inter,sans-serif;display:block}.brand small{color:#a7b4b9;font-size:12.5px}
+nav.mods{display:flex;flex-direction:column;gap:2px}
+nav.mods a{color:#c9d3d6;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:10px;min-height:42px}
+nav.mods a:hover{background:#2a383e;color:#fff}
+nav.mods a.on{background:#33454c;color:#fff;box-shadow:inset 3px 0 0 var(--amber)}
+nav.mods .dot{width:8px;height:8px;border-radius:50%;background:#56636a;flex:none}
+nav.mods a.on .dot{background:var(--amber)}
+.sep{font-size:11.5px;color:#7f8f95;padding:14px 12px 4px;font-weight:600}
+main{padding:22px clamp(14px,3vw,36px) 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.top p{color:var(--soft);margin:6px 0 0;max-width:70ch}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:20px;background:var(--panel);border:1px solid var(--line);font-size:13.5px;font-weight:600;white-space:nowrap}
+.pill i{width:9px;height:9px;border-radius:50%;background:#aaa}
+.pill.ok i{background:#2fb36b}.pill.wait i{background:var(--amber)}.pill.bad i{background:#d6453d}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.kpi .lab{font-size:13px;color:var(--soft);font-weight:600}
+.kpi .val{font:700 clamp(24px,2.6vw,30px) "Space Grotesk",Inter,sans-serif;margin:4px 0;white-space:nowrap}
+.kpi .meta{font-size:12.5px;color:var(--soft)}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-bad{background:var(--badbg);color:var(--bad)}.t-n{background:var(--line);color:var(--ink)}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+.section{margin-top:22px}
+.section>h2{margin-bottom:10px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--line);background:light-dark(#f1ece4,#1f2b30);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+table.nw td{white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;background:light-dark(#f1ece4,#1f2b30)}
+.folio{font-weight:700;white-space:nowrap}
+tr.new td{animation:flash 2.2s ease-out}
+@keyframes flash{from{background:light-dark(#fbe3c4,#4a3415)}}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;align-items:end}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--soft);margin-bottom:4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:9px 10px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button.pri{background:var(--amber);border-color:var(--amber);color:#1e2a2f}
+button.pri:disabled{opacity:.5;cursor:not-allowed}
+button.del{min-height:34px;padding:0 10px;font-size:13px;color:var(--bad);background:none;border-color:transparent}
+button.del:hover{border-color:var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.preview{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 14px;border-radius:10px;background:light-dark(#f1ece4,#1f2b30);font-size:14px}
+.preview b{font-variant-numeric:tabular-nums}
+.msg{grid-column:1/-1;font-size:14px;font-weight:600}
+.msg.err{color:var(--bad)}.msg.warn{color:var(--warn)}
+.formcard h2{margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.formcard h2 span{font:600 13px Inter;color:var(--soft)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:38px}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bars .row{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:13.5px;margin:7px 0}
+.bars .track{height:16px;background:var(--line);border-radius:4px;overflow:hidden}
+.bars .fill{height:100%;background:var(--teal)}
+.feed div{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.feed div:last-child{border:0}
+.feed .when{color:var(--soft);width:70px;flex:none}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;font-weight:600}
+.flow span{background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:8px}
+.flow em{font-style:normal;color:var(--amberT)}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+.toast{position:fixed;right:18px;bottom:18px;max-width:min(420px,calc(100vw - 36px));background:var(--side);color:#fff;padding:12px 16px;border-radius:10px;font-size:14.5px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:none}
+.toast.bad{background:#8f1d14}
+.modal{position:fixed;inset:0;background:rgba(10,15,18,.55);display:none;place-items:center;z-index:40;padding:16px}
+.modal.show{display:grid}
+.modal .card{max-width:440px;width:100%}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.empty{padding:28px;text-align:center;color:var(--soft)}
+.split{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.split h2{margin:0}
+.stmt td:first-child{padding-left:14px}
+.stmt tr.h td{font-weight:700}
+.json{font:12.5px/1.5 ui-monospace,Menlo,monospace;background:light-dark(#f1ece4,#1f2b30);border-radius:8px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside.side{position:sticky;top:0;height:auto;z-index:20;padding:10px 12px}.brand{padding:0 0 8px}nav.mods{flex-direction:row;overflow-x:auto;gap:4px}nav.mods a{flex:none;min-height:40px;padding:8px 10px}.sep{display:none}}
+@media(max-width:600px){table{font-size:13px}td,th{padding:8px}.bars .row{grid-template-columns:100px minmax(0,1fr) 76px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="brand"><div class="logo">RF</div><div><b>Roble Fino ERP</b><small>Muebles Roble Fino, S.A. de C.V.</small></div></div>
+<nav class="mods" id="nav">
+<a href="#inicio" data-r="inicio"><span class="dot"></span>Inicio</a>
+<div class="sep">Operación</div>
+<a href="#ventas" data-r="ventas"><span class="dot"></span>Ventas</a>
+<a href="#compras" data-r="compras"><span class="dot"></span>Compras</a>
+<a href="#recepciones" data-r="recepciones"><span class="dot"></span>Recepciones</a>
+<a href="#produccion" data-r="produccion"><span class="dot"></span>Producción</a>
+<a href="#inventario" data-r="inventario"><span class="dot"></span>Inventario</a>
+<div class="sep">Finanzas</div>
+<a href="#tesoreria" data-r="tesoreria"><span class="dot"></span>Tesorería</a>
+<a href="#contabilidad" data-r="contabilidad"><span class="dot"></span>Contabilidad</a>
+<a href="#reportes" data-r="reportes"><span class="dot"></span>Reportes</a>
+<div class="sep">Configuración</div>
+<a href="#maestros" data-r="maestros"><span class="dot"></span>Datos maestros</a>
+<a href="#modelo" data-r="modelo"><span class="dot"></span>Base de datos</a>
+</nav>
+</aside>
+<main>
+<div class="top"><div><h1 id="title">Inicio</h1><p id="subtitle"></p></div><span class="pill wait" id="dbpill"><i></i><span>Conectando a Supabase…</span></span></div>
+<div id="formArea"></div>
+<div id="body"><div class="card empty">Cargando datos desde la base de datos…</div></div>
+</main>
+</div>
+<div class="modal" id="modal"><div class="card"><h2 id="mTitle">¿Eliminar?</h2><p id="mText" style="margin:10px 0 0"></p><div class="acts"><button id="mNo">Cancelar</button><button class="pri" id="mYes">Eliminar</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const COLS=["config","clientes","proveedores","productos","bom","cuentas","empleados","compras","recepciones","produccion","ventas","tesoreria"];
+const S={};COLS.forEach(c=>S[c]=[]);
+const loaded=new Set();let db=null,canWrite=true,lastNew=null,route="inicio",mTab="clientes",cTab="polizas",polFilter="";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const money=v=>num(v).toLocaleString("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=v=>num(v).toLocaleString("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0});
+const qty=v=>num(v).toLocaleString("es-MX",{maximumFractionDigits:2});
+const pct=v=>(num(v)*100).toLocaleString("es-MX",{maximumFractionDigits:1})+"%";
+const fdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||""));return m?`${m[3]}/${m[2]}/${m[1]}`:esc(s)};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const sn=n=>String(n||"").split(",")[0];
+const byKey=k=>(a,b)=>String(a[k]).localeCompare(String(b[k]),"es",{numeric:true});
+
+/* ---------- cálculos del ERP ---------- */
+let C=null;
+function compute(){
+ const cfg=S.config.find(d=>d._id==="empresa")||{};
+ const iva=cfg.iva!=null?num(cfg.iva):0.16;
+ const P={};S.productos.forEach(p=>P[p.codigo]=p);
+ const B={};S.bom.forEach(b=>B[b.producto]=b.materiales||{});
+ const cost=code=>{const p=P[code];if(!p)return 0;if(p.tipo==="MP")return num(p.costo);return Object.entries(B[code]||{}).reduce((s,[k,q])=>s+num(q)*num(P[k]&&P[k].costo),0)};
+ const CL={};S.clientes.forEach(c=>CL[c.codigo]=c);const PR={};S.proveedores.forEach(c=>PR[c.codigo]=c);
+ const recBy={};S.recepciones.forEach(r=>recBy[r.oc]=(recBy[r.oc]||0)+num(r.cantidad));
+ const paid=new Set(S.tesoreria.filter(t=>t.tipo==="Pago").map(t=>t.referencia));
+ const coll=new Set(S.tesoreria.filter(t=>t.tipo==="Cobro").map(t=>t.referencia));
+ const compras=S.compras.map(o=>{const sub=num(o.cantidad)*num(o.costo),rec=recBy[o.folio]||0;return{...o,subtotal:sub,iva:sub*iva,total:sub*(1+iva),recibido:rec,pendiente:Math.max(num(o.cantidad)-rec,0),estatus:rec>=num(o.cantidad)?"Recibida":rec>0?"Parcial":"Pendiente",pagada:paid.has(o.folio)}}).sort(byKey("folio"));
+ const OC={};compras.forEach(o=>OC[o.folio]=o);
+ const recepciones=S.recepciones.map(r=>{const o=OC[r.oc]||{};const cu=num(o.costo),sub=num(r.cantidad)*cu;return{...r,producto:o.producto,proveedor:o.proveedor,costo:cu,subtotal:sub,iva:sub*iva,total:sub*(1+iva)}}).sort(byKey("folio"));
+ const produccion=S.produccion.map(o=>{const cu=cost(o.producto);return{...o,costoU:cu,costo:num(o.cantidad)*cu}}).sort(byKey("folio"));
+ const ventas=S.ventas.map(v=>{const sub=num(v.cantidad)*num(v.precio),cu=cost(v.producto);return{...v,subtotal:sub,iva:sub*iva,total:sub*(1+iva),costoU:cu,costo:num(v.cantidad)*cu,margen:sub-num(v.cantidad)*cu,cobrada:coll.has(v.folio)}}).sort(byKey("folio"));
+ const V={};ventas.forEach(v=>V[v.folio]=v);
+ const tesoreria=S.tesoreria.map(t=>{const imp=t.tipo==="Cobro"?num(V[t.referencia]&&V[t.referencia].total):t.tipo==="Pago"?num(OC[t.referencia]&&OC[t.referencia].total):num(t.importe);return{...t,importe:imp,cargo:t.tipo==="Cobro"?1101:t.tipo==="Pago"?2101:num(t.cuenta),abono:t.tipo==="Cobro"?1105:1101}}).sort(byKey("folio"));
+ const made={};produccion.forEach(o=>made[o.producto]=(made[o.producto]||0)+num(o.cantidad));
+ const inv=S.productos.slice().sort(byKey("codigo")).map(p=>{
+  const ent=recepciones.filter(r=>r.producto===p.codigo).reduce((s,r)=>s+num(r.cantidad),0);
+  const entP=made[p.codigo]||0;
+  const cons=p.tipo==="MP"?Object.entries(made).reduce((s,[pt,q])=>s+q*num((B[pt]||{})[p.codigo]),0):0;
+  const sal=ventas.filter(v=>v.producto===p.codigo).reduce((s,v)=>s+num(v.cantidad),0);
+  const ex=num(p.inicial)+ent+entP-cons-sal,cu=cost(p.codigo);
+  return{...p,ent,entP,cons,sal,ex,cu,valor:ex*cu,estatus:ex<0?"Negativo":ex<=num(p.reorden)?"Reordenar":"OK"}});
+ const I={};inv.forEach(r=>I[r.codigo]=r);
+ // pólizas
+ const J=[];const L=(doc,fecha,tipo,cuenta,concepto,cargo,abono)=>J.push({doc,fecha,tipo,cuenta:num(cuenta),concepto,cargo:num(cargo),abono:num(abono)});
+ const f0=cfg.fechaApertura||"2026-11-01";
+ const mp0=S.productos.filter(p=>p.tipo==="MP").reduce((s,p)=>s+num(p.inicial)*cost(p.codigo),0);
+ const pt0=S.productos.filter(p=>p.tipo==="PT").reduce((s,p)=>s+num(p.inicial)*cost(p.codigo),0);
+ if(S.config.length){L("AP-0001",f0,"Apertura",1101,"Saldo inicial en bancos",cfg.bancosInicial,0);L("AP-0001",f0,"Apertura",1115,"Inventario inicial de materias primas",mp0,0);L("AP-0001",f0,"Apertura",1116,"Inventario inicial de producto terminado",pt0,0);L("AP-0001",f0,"Apertura",1201,"Maquinaria y equipo",cfg.maquinaria,0);L("AP-0001",f0,"Apertura",3101,"Capital social",0,num(cfg.bancosInicial)+mp0+pt0+num(cfg.maquinaria))}
+ recepciones.forEach(r=>{L(r.folio,r.fecha,"Compra",1115,"Entrada a almacén "+r.oc,r.subtotal,0);L(r.folio,r.fecha,"Compra",1108,"IVA acreditable",r.iva,0);L(r.folio,r.fecha,"Compra",2101,"Proveedor "+((PR[r.proveedor]||{}).nombre||r.proveedor||""),0,r.total)});
+ produccion.forEach(o=>{L(o.folio,o.fecha,"Producción",1116,"Producto terminado "+o.producto,o.costo,0);L(o.folio,o.fecha,"Producción",1115,"Consumo de materias primas (BOM)",0,o.costo)});
+ ventas.forEach(v=>{const cn=(CL[v.cliente]||{}).nombre||v.cliente;L(v.folio,v.fecha,"Venta",1105,"Cliente "+cn,v.total,0);L(v.folio,v.fecha,"Venta",4101,"Venta "+v.producto,0,v.subtotal);L(v.folio,v.fecha,"Venta",2108,"IVA trasladado",0,v.iva);L(v.folio,v.fecha,"Venta",5101,"Costo de lo vendido",v.costo,0);L(v.folio,v.fecha,"Venta",1116,"Salida de producto terminado",0,v.costo)});
+ tesoreria.forEach(t=>{L(t.folio,t.fecha,"Tesorería",t.cargo,t.concepto,t.importe,0);L(t.folio,t.fecha,"Tesorería",t.abono,t.concepto,0,t.importe)});
+ const bal=S.cuentas.slice().sort(byKey("cuenta")).map(c=>{const cg=J.filter(j=>j.cuenta===num(c.cuenta)).reduce((s,j)=>s+j.cargo,0),ab=J.filter(j=>j.cuenta===num(c.cuenta)).reduce((s,j)=>s+j.abono,0);return{...c,cargos:cg,abonos:ab,saldo:c.naturaleza==="Deudora"?cg-ab:ab-cg}});
+ const s=code=>{const r=bal.find(b=>num(b.cuenta)===code);return r?r.saldo:0};
+ const tc=J.reduce((a,j)=>a+j.cargo,0),ta=J.reduce((a,j)=>a+j.abono,0);
+ const er={ventas:s(4101),cmv:s(5101),mod:s(5102),gf:s(5103)};er.ub=er.ventas-er.cmv-er.mod-er.gf;er.gadm=s(6101);er.renta=s(6102);er.fletes=s(6103);er.serv=s(6104);er.gop=er.gadm+er.renta+er.fletes+er.serv;er.uo=er.ub-er.gop;er.mb=er.ventas?er.ub/er.ventas:0;er.mo=er.ventas?er.uo/er.ventas:0;
+ const bg={bancos:s(1101),clientes:s(1105),ivaA:s(1108),invMP:s(1115),invPT:s(1116),maq:s(1201),prov:s(2101),ivaT:s(2108),capital:s(3101)};bg.activo=bg.bancos+bg.clientes+bg.ivaA+bg.invMP+bg.invPT+bg.maq;bg.pasivo=bg.prov+bg.ivaT;bg.capTot=bg.capital+er.uo;bg.pc=bg.pasivo+bg.capTot;
+ const invMP=inv.filter(r=>r.tipo==="MP").reduce((a,r)=>a+r.valor,0),invPT=inv.filter(r=>r.tipo==="PT").reduce((a,r)=>a+r.valor,0);
+ const nomP=S.empleados.filter(e=>e.depto==="Producción").reduce((a,e)=>a+num(e.sueldo),0),nomA=S.empleados.filter(e=>e.depto==="Administración").reduce((a,e)=>a+num(e.sueldo),0);
+ C={cfg,iva,P,B,cost,CL,PR,compras,OC,recepciones,produccion,ventas,V,tesoreria,inv,I,J,bal,er,bg,tc,ta,invMP,invPT,nomP,nomA,cuadra:Math.abs(tc-ta)<0.01,bgCuadra:Math.abs(bg.activo-bg.pc)<0.01};
+}
+
+/* ---------- utilidades de UI ---------- */
+function toast(t,bad){const el=$("#toast");el.textContent=t;el.className="toast show"+(bad?" bad":"");clearTimeout(toast.t);toast.t=setTimeout(()=>el.className="toast",3600)}
+let mCb=null;function confirmBox(title,text,cb){$("#mTitle").textContent=title;$("#mText").textContent=text;mCb=cb;$("#modal").classList.add("show");$("#mYes").focus()}
+$("#mNo").addEventListener("click",()=>{$("#modal").classList.remove("show");mCb=null});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#modal").classList.contains("show")){$("#modal").classList.remove("show");mCb=null}});
+$("#mYes").addEventListener("click",()=>{$("#modal").classList.remove("show");const f=mCb;mCb=null;if(f)f()});
+function setOpts(sel,opts,ph){if(!sel)return;const cur=sel.value;sel.innerHTML=(ph?`<option value="">${esc(ph)}</option>`:"")+opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");if(opts.some(o=>String(o[0])===cur))sel.value=cur}
+function nextFolio(list,prefix,pad){const n=list.reduce((m,d)=>{const x=parseInt(String(d.folio||"").replace(prefix,""),10);return isFinite(x)&&x>m?x:m},0);return prefix+String(n+1).padStart(pad,"0")}
+const tag=(t,k)=>`<span class="tag t-${k}">${esc(t)}</span>`;
+const stTag=s=>s==="OK"||s==="Recibida"||s==="Sí"?tag(s,"ok"):s==="Negativo"?tag(s,"bad"):s==="Pendiente"||s==="No"?tag(s,"n"):tag(s,"warn");
+const rowCls=f=>f===lastNew?' class="new"':"";
+const PK={clientes:"codigo",proveedores:"codigo",compras:"folio",recepciones:"folio",produccion:"folio",ventas:"folio",tesoreria:"folio"};
+async function api(method,path,body){
+ const cfg=window.ERP_CONFIG||{};const key=String(cfg.supabaseKey||"").trim();
+ const h={"apikey":key,"Content-Type":"application/json"};if(key.startsWith("eyJ"))h["Authorization"]="Bearer "+key;
+ if(method!=="GET")h["Prefer"]="return=minimal";
+ const r=await fetch(String(cfg.supabaseUrl).replace(/\/+$/,"")+"/rest/v1/"+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+ if(!r.ok){let m="";try{const j=await r.json();m=j.message||j.hint||"";}catch(e){}const err=new Error(m||("HTTP "+r.status));err.status=r.status;throw err}
+ return method==="GET"?r.json():null;
+}
+function why(e){const m=String(e&&e.message||"");if(/duplicate key/i.test(m))return "Ese folio ya existe; recarga la página e intenta de nuevo.";if(/foreign key/i.test(m))return "Otro documento depende de este registro.";if(/row-level security|permission denied/i.test(m))return "La base de datos no permite escribir (revisa los permisos en Supabase).";if(e&&e.status===401)return "La clave de Supabase no es válida (revisa config.js).";return "No se pudo conectar con Supabase. Revisa tu internet.";}
+async function save(col,id,data,msg){
+ try{await api("POST",col,data);lastNew=id;toast(msg);await load();return true}
+ catch(e){toast("No se pudo guardar: "+why(e),true);return false}
+}
+async function remove(col,id,msg){
+ try{await api("DELETE",col+"?"+PK[col]+"=eq."+encodeURIComponent(id));toast(msg);await load()}catch(e){toast("No se pudo eliminar: "+why(e),true)}
+}
+function delBtn(col,id){return canWrite?`<button class="del" data-del="${esc(col)}" data-id="${esc(id)}" aria-label="Eliminar ${esc(id)}">Eliminar</button>`:""}
+
+/* ---------- formularios ---------- */
+const F={};
+F.ventas={html:()=>`<div class="card formcard"><h2>Nueva factura <span id="fFolio"></span></h2><form class="f" id="frm">
+<div><label for="vCli">Cliente</label><select id="vCli" required></select></div>
+<div><label for="vProd">Producto</label><select id="vProd" required></select></div>
+<div><label for="vQty">Cantidad</label><input id="vQty" type="number" min="1" step="1" value="1" required></div>
+<div><label for="vFecha">Fecha</label><input id="vFecha" type="date" value="${today()}" required></div>
+<div class="preview" id="pv"></div><div class="msg" id="fmsg"></div>
+<div><button class="pri" id="fbtn">Guardar factura</button></div></form></div>`,
+ update(){setOpts($("#vCli"),S.clientes.slice().sort(byKey("codigo")).map(c=>[c.codigo,c.codigo+" · "+c.nombre]),"Elige un cliente");
+  setOpts($("#vProd"),S.productos.filter(p=>p.tipo==="PT").sort(byKey("codigo")).map(p=>[p.codigo,p.codigo+" · "+p.nombre]),"Elige un producto");
+  $("#fFolio").textContent="Folio "+nextFolio(S.ventas,"F-",4);
+  const p=C.P[$("#vProd").value],q=num($("#vQty").value),cli=C.CL[$("#vCli").value];let err="",warn="";
+  if(p){const sub=q*num(p.precio),st=C.I[p.codigo]?C.I[p.codigo].ex:0;
+   $("#pv").innerHTML=`<span>Precio <b>${money(p.precio)}</b></span><span>Subtotal <b>${money(sub)}</b></span><span>IVA <b>${money(sub*C.iva)}</b></span><span>Total <b>${money(sub*(1+C.iva))}</b></span><span>Existencia <b>${qty(st)}</b></span>`;
+   if(q>st)err=`No hay suficiente inventario: solo hay ${qty(st)} disponibles.`;
+   if(cli&&!err){const deuda=C.ventas.filter(v=>v.cliente===cli.codigo&&!v.cobrada).reduce((a,v)=>a+v.total,0);if(deuda+sub*(1+C.iva)>num(cli.limite))warn=`Aviso: el cliente supera su límite de crédito (${money0(cli.limite)}).`}
+  }else $("#pv").innerHTML="<span>Elige cliente y producto para ver precio, IVA y existencia.</span>";
+  $("#fmsg").className="msg "+(err?"err":"warn");$("#fmsg").textContent=err||warn;$("#fbtn").disabled=!!err||!canWrite},
+ async submit(){const p=C.P[$("#vProd").value],folio=nextFolio(S.ventas,"F-",4);if(!p||!$("#vCli").value)return;
+  if(await save("ventas",folio,{folio,fecha:$("#vFecha").value,cliente:$("#vCli").value,producto:p.codigo,cantidad:num($("#vQty").value),precio:num(p.precio)},`Factura ${folio} guardada · inventario y pólizas actualizados`))$("#vQty").value=1}};
+F.compras={html:()=>`<div class="card formcard"><h2>Nueva orden de compra <span id="fFolio"></span></h2><form class="f" id="frm">
+<div><label for="cProv">Proveedor</label><select id="cProv" required></select></div>
+<div><label for="cProd">Materia prima</label><select id="cProd" required></select></div>
+<div><label for="cQty">Cantidad</label><input id="cQty" type="number" min="1" step="1" value="1" required></div>
+<div><label for="cFecha">Fecha</label><input id="cFecha" type="date" value="${today()}" required></div>
+<div class="preview" id="pv"></div><div class="msg" id="fmsg"></div>
+<div><button class="pri" id="fbtn">Guardar orden</button></div></form></div>`,
+ update(){setOpts($("#cProv"),S.proveedores.slice().sort(byKey("codigo")).map(c=>[c.codigo,c.codigo+" · "+c.nombre]),"Elige un proveedor");
+  setOpts($("#cProd"),S.productos.filter(p=>p.tipo==="MP").sort(byKey("codigo")).map(p=>[p.codigo,p.codigo+" · "+p.nombre]),"Elige materia prima");
+  $("#fFolio").textContent="Folio "+nextFolio(S.compras,"OC-",4);
+  const p=C.P[$("#cProd").value],q=num($("#cQty").value);
+  if(p){const sub=q*num(p.costo),r=C.I[p.codigo];$("#pv").innerHTML=`<span>Costo estándar <b>${money(p.costo)}</b></span><span>Subtotal <b>${money(sub)}</b></span><span>IVA <b>${money(sub*C.iva)}</b></span><span>Total <b>${money(sub*(1+C.iva))}</b></span><span>Existencia actual <b>${qty(r?r.ex:0)}</b> (reorden ${qty(p.reorden)})</span>`;
+   const pp=p.proveedor&&$("#cProv").value&&p.proveedor!==$("#cProv").value;$("#fmsg").className="msg warn";$("#fmsg").textContent=pp?`Aviso: el proveedor habitual de este insumo es ${p.proveedor}.`:""}
+  else{$("#pv").innerHTML="<span>Elige proveedor y materia prima para ver el costo.</span>";$("#fmsg").textContent=""}
+  $("#fbtn").disabled=!canWrite},
+ async submit(){const p=C.P[$("#cProd").value],folio=nextFolio(S.compras,"OC-",4);if(!p||!$("#cProv").value)return;
+  if(await save("compras",folio,{folio,fecha:$("#cFecha").value,proveedor:$("#cProv").value,producto:p.codigo,cantidad:num($("#cQty").value),costo:num(p.costo)},`Orden ${folio} guardada · pendiente de recibir`))$("#cQty").value=1}};
+F.recepciones={html:()=>`<div class="card formcard"><h2>Registrar recepción <span id="fFolio"></span></h2><form class="f" id="frm">
+<div><label for="rOc">Orden de compra pendiente</label><select id="rOc" required></select></div>
+<div><label for="rQty">Cantidad recibida</label><input id="rQty" type="number" min="1" step="1" required></div>
+<div><label for="rFecha">Fecha</label><input id="rFecha" type="date" value="${today()}" required></div>
+<div class="preview" id="pv"></div><div class="msg" id="fmsg"></div>
+<div><button class="pri" id="fbtn">Registrar entrada</button></div></form></div>`,
+ update(){const pend=C.compras.filter(o=>o.pendiente>0);
+  setOpts($("#rOc"),pend.map(o=>[o.folio,`${o.folio} · ${(C.P[o.producto]||{}).nombre||o.producto} · faltan ${qty(o.pendiente)}`]),pend.length?"Elige una OC":"No hay órdenes pendientes");
+  $("#fFolio").textContent="Folio "+nextFolio(S.recepciones,"REC-",4);
+  const o=C.OC[$("#rOc").value];let err="";
+  if(o){if(o.folio!==F.recepciones.last||!$("#rQty").value)$("#rQty").value=o.pendiente;F.recepciones.last=o.folio;const q=num($("#rQty").value),sub=q*o.costo;
+   $("#pv").innerHTML=`<span>Producto <b>${esc((C.P[o.producto]||{}).nombre||o.producto)}</b></span><span>Pedido <b>${qty(o.cantidad)}</b></span><span>Pendiente <b>${qty(o.pendiente)}</b></span><span>Valor <b>${money(sub)}</b> + IVA <b>${money(sub*C.iva)}</b></span>`;
+   if(q>o.pendiente)err=`No puedes recibir más de lo pendiente (${qty(o.pendiente)}).`;if(q<=0)err="La cantidad debe ser mayor a cero."}
+  else $("#pv").innerHTML="<span>Elige una orden de compra para recibirla en almacén.</span>";
+  $("#fmsg").className="msg err";$("#fmsg").textContent=err;$("#fbtn").disabled=!!err||!o||!canWrite},
+ async submit(){const o=C.OC[$("#rOc").value],folio=nextFolio(S.recepciones,"REC-",4);if(!o)return;
+  await save("recepciones",folio,{folio,fecha:$("#rFecha").value,oc:o.folio,cantidad:num($("#rQty").value)},`Recepción ${folio} registrada · inventario actualizado`);$("#rQty").value=""}};
+F.produccion={html:()=>`<div class="card formcard"><h2>Nueva orden de producción <span id="fFolio"></span></h2><form class="f" id="frm">
+<div><label for="pProd">Producto a fabricar</label><select id="pProd" required></select></div>
+<div><label for="pQty">Cantidad</label><input id="pQty" type="number" min="1" step="1" value="1" required></div>
+<div><label for="pFecha">Fecha</label><input id="pFecha" type="date" value="${today()}" required></div>
+<div class="preview" id="pv"></div><div class="msg" id="fmsg"></div>
+<div><button class="pri" id="fbtn">Producir</button></div></form></div>`,
+ update(){setOpts($("#pProd"),S.productos.filter(p=>p.tipo==="PT").sort(byKey("codigo")).map(p=>[p.codigo,p.codigo+" · "+p.nombre]),"Elige un producto");
+  $("#fFolio").textContent="Folio "+nextFolio(S.produccion,"OP-",4);
+  const code=$("#pProd").value,q=num($("#pQty").value);let err="";
+  if(code){const m=C.B[code]||{};const parts=Object.entries(m).filter(([,x])=>num(x)>0).map(([k,x])=>{const need=num(x)*q,have=C.I[k]?C.I[k].ex:0;if(need>have)err="Falta materia prima para esta orden.";return`<span>${esc((C.P[k]||{}).nombre||k)}: <b>${qty(need)}</b> de ${qty(have)}${need>have?" ✗":""}</span>`});
+   $("#pv").innerHTML=`<span>Costo de materiales <b>${money(C.cost(code)*q)}</b></span>`+parts.join("")}
+  else $("#pv").innerHTML="<span>Elige un producto: verás la materia prima que consume según su lista de materiales.</span>";
+  $("#fmsg").className="msg err";$("#fmsg").textContent=err;$("#fbtn").disabled=!!err||!canWrite},
+ async submit(){const code=$("#pProd").value,folio=nextFolio(S.produccion,"OP-",4);if(!code)return;
+  if(await save("produccion",folio,{folio,fecha:$("#pFecha").value,producto:code,cantidad:num($("#pQty").value)},`Orden ${folio} terminada · materia prima consumida`))$("#pQty").value=1}};
+F.tesoreria={html:()=>`<div class="card formcard"><h2>Nuevo movimiento bancario <span id="fFolio"></span></h2><form class="f" id="frm">
+<div><label for="tTipo">Tipo</label><select id="tTipo"><option value="Cobro">Cobro a cliente</option><option value="Pago">Pago a proveedor</option><option value="Gasto">Gasto</option></select></div>
+<div id="wRef"><label for="tRef">Documento</label><select id="tRef"></select></div>
+<div id="wCta"><label for="tCta">Cuenta de gasto</label><select id="tCta"></select></div>
+<div id="wCon"><label for="tCon">Concepto</label><input id="tCon" type="text" maxlength="80"></div>
+<div id="wImp"><label for="tImp">Importe</label><input id="tImp" type="number" min="0" step="0.01"></div>
+<div><label for="tFecha">Fecha</label><input id="tFecha" type="date" value="${today()}" required></div>
+<div class="preview" id="pv"></div><div class="msg" id="fmsg"></div>
+<div><button class="pri" id="fbtn">Guardar movimiento</button></div></form></div>`,
+ update(e){const t=$("#tTipo").value;$("#fFolio").textContent="Folio "+nextFolio(S.tesoreria,"T-",3);
+  $("#wRef").style.display=t==="Gasto"?"none":"";$("#wCta").style.display=$("#wCon").style.display=$("#wImp").style.display=t==="Gasto"?"":"none";
+  if(t==="Cobro")setOpts($("#tRef"),C.ventas.filter(v=>!v.cobrada).map(v=>[v.folio,`${v.folio} · ${(C.CL[v.cliente]||{}).nombre||v.cliente} · ${money(v.total)}`]),"Elige una factura por cobrar");
+  if(t==="Pago")setOpts($("#tRef"),C.compras.filter(o=>!o.pagada&&o.recibido>0).map(o=>[o.folio,`${o.folio} · ${(C.PR[o.proveedor]||{}).nombre||o.proveedor} · ${money(o.total)}`]),"Elige una OC por pagar");
+  setOpts($("#tCta"),S.cuentas.filter(c=>c.tipo==="Costo"||c.tipo==="Gasto").filter(c=>num(c.cuenta)!==5101).sort(byKey("cuenta")).map(c=>[c.cuenta,c.cuenta+" · "+c.nombre]));
+  if(e&&e.target&&e.target.id==="tCta"){const c=num($("#tCta").value);if(c===5102){$("#tImp").value=C.nomP/2;$("#tCon").value="Nómina producción quincena"}else if(c===6101){$("#tImp").value=C.nomA/2;$("#tCon").value="Nómina administración quincena"}}
+  let ok=true;
+  if(t==="Gasto"){const imp=num($("#tImp").value);ok=imp>0&&$("#tCon").value.trim()!=="";$("#pv").innerHTML=`<span>Cargo a <b>${esc($("#tCta").value)}</b>, abono a <b>1101 Bancos</b> por <b>${money(imp)}</b></span><span>Nómina quincenal desde RH: producción ${money(C.nomP/2)}, administración ${money(C.nomA/2)}</span>`}
+  else{const r=$("#tRef").value,imp=t==="Cobro"?(C.V[r]||{}).total:(C.OC[r]||{}).total;ok=!!r;$("#pv").innerHTML=r?`<span>Importe <b>${money(imp)}</b> (se toma del documento)</span><span>${t==="Cobro"?"Cargo 1101 Bancos · Abono 1105 Clientes":"Cargo 2101 Proveedores · Abono 1101 Bancos"}</span>`:"<span>Elige el documento; el importe se llena solo.</span>"}
+  $("#fmsg").textContent="";$("#fbtn").disabled=!ok||!canWrite},
+ async submit(){const t=$("#tTipo").value,folio=nextFolio(S.tesoreria,"T-",3);let d={folio,fecha:$("#tFecha").value,tipo:t};
+  if(t==="Gasto"){d.cuenta=num($("#tCta").value);d.concepto=$("#tCon").value.trim();d.importe=num($("#tImp").value)}
+  else{const r=$("#tRef").value;if(!r)return;d.referencia=r;d.concepto=t==="Cobro"?"Cobro a cliente":"Pago a proveedor";d.importe=t==="Cobro"?C.V[r].total:C.OC[r].total}
+  if(await save("tesoreria",folio,d,`Movimiento ${folio} guardado · bancos y pólizas actualizados`)){$("#tImp").value="";$("#tCon").value=""}}};
+F.maestros={html:()=>``,update(){},submit(){}};
+
+/* ---------- vistas ---------- */
+const V={};
+V.inicio={t:"Inicio",s:()=>`Tablero de la dirección · ${esc(C.cfg.periodo||"")} · todo se calcula en vivo desde la base de datos en Supabase`,body(){
+ const k=[["Ventas netas",money0(C.er.ventas),"Meta $400,000",C.er.ventas>=400000],["Margen bruto",pct(C.er.mb),"Meta ≥ 30%",C.er.mb>=.3],["Utilidad de operación",money0(C.er.uo),pct(C.er.mo)+" de las ventas · meta ≥ 8%",C.er.mo>=.08],["Valor del inventario",money0(C.invMP+C.invPT),"MP "+money0(C.invMP)+" · PT "+money0(C.invPT),true],["Productos en reorden",String(C.inv.filter(r=>r.estatus!=="OK").length),"Meta 0",C.inv.every(r=>r.estatus==="OK")],["Cuentas por cobrar",money0(C.bg.clientes),"Meta ≤ $250,000",C.bg.clientes<=250000],["Cuentas por pagar",money0(C.bg.prov),"Meta ≤ $150,000",C.bg.prov<=150000],["Saldo en bancos",money0(C.bg.bancos),"Meta ≥ $500,000",C.bg.bancos>=500000]];
+ const vp=S.productos.filter(p=>p.tipo==="PT").sort(byKey("codigo")).map(p=>[p.nombre,C.ventas.filter(v=>v.producto===p.codigo).reduce((a,v)=>a+v.subtotal,0)]);const mx=Math.max(1,...vp.map(x=>x[1]));
+ const feed=[...C.ventas.map(v=>[v.fecha,v.folio,"Factura a "+(sn((C.CL[v.cliente]||{}).nombre)||v.cliente),money(v.total)]),...C.compras.map(o=>[o.fecha,o.folio,"Orden de compra "+((C.P[o.producto]||{}).nombre||o.producto),money(o.total)]),...C.recepciones.map(r=>[r.fecha,r.folio,"Recepción de "+r.oc,qty(r.cantidad)+" uds"]),...C.produccion.map(o=>[o.fecha,o.folio,"Producción "+((C.P[o.producto]||{}).nombre||o.producto),qty(o.cantidad)+" uds"]),...C.tesoreria.map(t=>[t.fecha,t.folio,t.concepto,money(t.importe)])].sort((a,b)=>String(b[0]+b[1]).localeCompare(String(a[0]+a[1]))).slice(0,8);
+ const alerts=C.inv.filter(r=>r.estatus!=="OK");
+ return `<div class="grid kpis">${k.map(([l,v,m,ok])=>`<div class="card kpi"><div class="lab">${esc(l)}</div><div class="val">${esc(v)}</div><div class="meta">${esc(m)} · ${ok?tag("En meta","ok"):tag("Revisar","warn")}</div></div>`).join("")}</div>
+ <div class="grid two section"><div class="card"><h2>Ventas por producto (sin IVA)</h2><div class="bars">${vp.map(([n,v])=>`<div class="row"><span>${esc(n)}</span><div class="track"><div class="fill" style="width:${(v/mx*100).toFixed(1)}%"></div></div><span class="n" style="text-align:right">${money0(v)}</span></div>`).join("")}</div></div>
+ <div class="card"><h2>Alertas de inventario</h2>${alerts.length?`<div class="feed">${alerts.map(r=>`<div><span class="when">${esc(r.codigo)}</span><span style="flex:1">${esc(r.nombre)}: quedan <b>${qty(r.ex)}</b> (reorden ${qty(r.reorden)})</span>${stTag(r.estatus)}</div>`).join("")}</div>`:`<p class="note">Todo el inventario está por encima de su punto de reorden.</p>`}
+ <p class="note">Contabilidad: ${C.cuadra?tag("Cargos = abonos","ok"):tag("No cuadra","bad")} · Balance: ${C.bgCuadra?tag("Cuadra","ok"):tag("No cuadra","bad")}</p></div></div>
+ <div class="card section"><h2>Actividad reciente</h2><div class="feed">${feed.map(f=>`<div><span class="when">${fdate(f[0]).slice(0,5)}</span><span class="folio">${esc(f[1])}</span><span style="flex:1">${esc(f[2])}</span><b style="white-space:nowrap">${esc(f[3])}</b></div>`).join("")||'<p class="note">Sin movimientos todavía.</p>'}</div></div>
+ <div class="card section"><h2>Así fluye una transacción</h2><div class="flow"><span>Compras</span><em>→</em><span>Recepciones</span><em>→</em><span>Producción</span><em>→</em><span>Ventas</span><em>→</em><span>Tesorería</span><em>→</em><span>Pólizas automáticas</span><em>→</em><span>Reportes y KPIs</span></div><p class="note">Cada documento se guarda una sola vez en la base de datos (Supabase); inventario, contabilidad y reportes se recalculan solos y los demás usuarios lo ven en unos segundos.</p></div>`}};
+V.ventas={t:"Ventas",s:()=>"Pedidos y facturas · cada factura descuenta inventario y genera pólizas de ingreso y de costo",form:"ventas",body(){
+ const r=C.ventas.slice().reverse();
+ return `<div class="section"><div class="split"><h2>Facturas (${r.length})</h2><span class="pill">Ventas ${money0(C.er.ventas)} · por cobrar ${money0(C.bg.clientes)}</span></div><div class="tw"><table class="nw"><thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th class="n">Cant.</th><th class="n">Subtotal</th><th class="n">IVA</th><th class="n">Total</th><th class="n">Margen s/mat.</th><th>Cobrada</th><th></th></tr></thead><tbody>
+ ${r.map(v=>`<tr${rowCls(v.folio)}><td class="folio">${esc(v.folio)}</td><td>${fdate(v.fecha)}</td><td>${esc(sn((C.CL[v.cliente]||{}).nombre)||v.cliente)}</td><td>${esc((C.P[v.producto]||{}).nombre||v.producto)}</td><td class="n">${qty(v.cantidad)}</td><td class="n">${money(v.subtotal)}</td><td class="n">${money(v.iva)}</td><td class="n">${money(v.total)}</td><td class="n">${money(v.margen)}</td><td>${stTag(v.cobrada?"Sí":"No")}</td><td>${delBtn("ventas",v.folio)}</td></tr>`).join("")||`<tr><td colspan="11" class="empty">Aún no hay facturas.</td></tr>`}</tbody></table></div></div>`}};
+V.compras={t:"Compras",s:()=>"Órdenes de compra a proveedores · el costo sale del maestro de productos",form:"compras",body(){
+ const r=C.compras.slice().reverse();
+ return `<div class="section"><div class="split"><h2>Órdenes de compra (${r.length})</h2><span class="pill">Por pagar ${money0(C.bg.prov)}</span></div><div class="tw"><table class="nw"><thead><tr><th>Folio</th><th>Fecha</th><th>Proveedor</th><th>Producto</th><th class="n">Cant.</th><th class="n">Costo</th><th class="n">Total</th><th class="n">Recibido</th><th>Estatus</th><th>Pagada</th><th></th></tr></thead><tbody>
+ ${r.map(o=>`<tr${rowCls(o.folio)}><td class="folio">${esc(o.folio)}</td><td>${fdate(o.fecha)}</td><td>${esc(sn((C.PR[o.proveedor]||{}).nombre)||o.proveedor)}</td><td>${esc((C.P[o.producto]||{}).nombre||o.producto)}</td><td class="n">${qty(o.cantidad)}</td><td class="n">${money(o.costo)}</td><td class="n">${money(o.total)}</td><td class="n">${qty(o.recibido)}</td><td>${stTag(o.estatus)}</td><td>${stTag(o.pagada?"Sí":"No")}</td><td>${delBtn("compras",o.folio)}</td></tr>`).join("")||`<tr><td colspan="11" class="empty">Aún no hay órdenes de compra.</td></tr>`}</tbody></table></div></div>`}};
+V.recepciones={t:"Recepciones",s:()=>"Entradas de almacén · cada recepción suma inventario y genera la póliza de compra con IVA",form:"recepciones",body(){
+ const r=C.recepciones.slice().reverse();
+ return `<div class="section"><h2>Recepciones (${r.length})</h2><div class="tw" style="margin-top:10px"><table class="nw"><thead><tr><th>Folio</th><th>Fecha</th><th>OC</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Subtotal</th><th class="n">IVA</th><th class="n">Total</th><th></th></tr></thead><tbody>
+ ${r.map(x=>`<tr${rowCls(x.folio)}><td class="folio">${esc(x.folio)}</td><td>${fdate(x.fecha)}</td><td>${esc(x.oc)}</td><td>${esc((C.P[x.producto]||{}).nombre||x.producto)}</td><td class="n">${qty(x.cantidad)}</td><td class="n">${money(x.subtotal)}</td><td class="n">${money(x.iva)}</td><td class="n">${money(x.total)}</td><td>${delBtn("recepciones",x.folio)}</td></tr>`).join("")||`<tr><td colspan="9" class="empty">Aún no hay recepciones.</td></tr>`}</tbody></table></div></div>`}};
+V.produccion={t:"Producción",s:()=>"Órdenes de producción · consumen materia prima según la lista de materiales (BOM)",form:"produccion",body(){
+ const r=C.produccion.slice().reverse();const pts=S.productos.filter(p=>p.tipo==="PT").sort(byKey("codigo")),mps=S.productos.filter(p=>p.tipo==="MP").sort(byKey("codigo"));
+ return `<div class="section"><h2>Órdenes de producción (${r.length})</h2><div class="tw" style="margin-top:10px"><table class="nw"><thead><tr><th>Folio</th><th>Fecha</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Costo unitario</th><th class="n">Costo total</th><th>Estatus</th><th></th></tr></thead><tbody>
+ ${r.map(o=>`<tr${rowCls(o.folio)}><td class="folio">${esc(o.folio)}</td><td>${fdate(o.fecha)}</td><td>${esc((C.P[o.producto]||{}).nombre||o.producto)}</td><td class="n">${qty(o.cantidad)}</td><td class="n">${money(o.costoU)}</td><td class="n">${money(o.costo)}</td><td>${tag("Terminada","ok")}</td><td>${delBtn("produccion",o.folio)}</td></tr>`).join("")||`<tr><td colspan="8" class="empty">Aún no hay órdenes de producción.</td></tr>`}</tbody></table></div></div>
+ <div class="section"><h2>Lista de materiales (BOM)</h2><div class="tw" style="margin-top:10px"><table><thead><tr><th>Materia prima</th>${pts.map(p=>`<th class="n">${esc(p.nombre)}</th>`).join("")}</tr></thead><tbody>${mps.map(m=>`<tr><td>${esc(m.nombre)}</td>${pts.map(p=>`<td class="n">${qty((C.B[p.codigo]||{})[m.codigo]||0)}</td>`).join("")}</tr>`).join("")}<tr class="tot"><td>Costo de materiales</td>${pts.map(p=>`<td class="n">${money(C.cost(p.codigo))}</td>`).join("")}</tr></tbody></table></div><p class="note">El costo estándar solo considera materiales; la mano de obra y los gastos de fabricación se registran como costo del periodo (simplificación del prototipo).</p></div>`}};
+V.inventario={t:"Inventario",s:()=>"Existencias en tiempo real · valuadas a costo estándar",body(){
+ return `<div class="grid kpis"><div class="card kpi"><div class="lab">Materias primas</div><div class="val">${money0(C.invMP)}</div></div><div class="card kpi"><div class="lab">Producto terminado</div><div class="val">${money0(C.invPT)}</div></div><div class="card kpi"><div class="lab">Total</div><div class="val">${money0(C.invMP+C.invPT)}</div></div><div class="card kpi"><div class="lab">En punto de reorden</div><div class="val">${C.inv.filter(r=>r.estatus!=="OK").length}</div></div></div>
+ <div class="section tw"><table class="nw"><thead><tr><th>Código</th><th>Descripción</th><th>Tipo</th><th class="n">Inicial</th><th class="n">+ Compras</th><th class="n">+ Producción</th><th class="n">− Consumo</th><th class="n">− Ventas</th><th class="n">Existencia</th><th class="n">Valor</th><th class="n">Reorden</th><th>Estatus</th></tr></thead><tbody>
+ ${C.inv.map(r=>`<tr><td class="folio">${esc(r.codigo)}</td><td>${esc(r.nombre)}</td><td>${esc(r.tipo)}</td><td class="n">${qty(r.inicial)}</td><td class="n">${qty(r.ent)}</td><td class="n">${qty(r.entP)}</td><td class="n">${qty(r.cons)}</td><td class="n">${qty(r.sal)}</td><td class="n"><b>${qty(r.ex)}</b></td><td class="n">${money(r.valor)}</td><td class="n">${qty(r.reorden)}</td><td>${stTag(r.estatus)}</td></tr>`).join("")}</tbody></table></div>`}};
+V.tesoreria={t:"Tesorería",s:()=>"Cobros, pagos y gastos · el importe de cobros y pagos sale de la factura u orden",form:"tesoreria",body(){
+ const r=C.tesoreria.slice().reverse();const nm=c=>(S.cuentas.find(x=>num(x.cuenta)===c)||{}).nombre||c;
+ return `<div class="section"><div class="split"><h2>Movimientos (${r.length})</h2><span class="pill">Saldo en bancos ${money0(C.bg.bancos)}</span></div><div class="tw"><table class="nw"><thead><tr><th>Folio</th><th>Fecha</th><th>Tipo</th><th>Documento</th><th>Concepto</th><th>Cargo</th><th>Abono</th><th class="n">Importe</th><th></th></tr></thead><tbody>
+ ${r.map(t=>`<tr${rowCls(t.folio)}><td class="folio">${esc(t.folio)}</td><td>${fdate(t.fecha)}</td><td>${tag(t.tipo,t.tipo==="Cobro"?"ok":t.tipo==="Pago"?"warn":"n")}</td><td>${esc(t.referencia||"—")}</td><td>${esc(t.concepto)}</td><td>${esc(t.cargo+" "+nm(t.cargo))}</td><td>${esc(t.abono+" "+nm(t.abono))}</td><td class="n">${money(t.importe)}</td><td>${delBtn("tesoreria",t.folio)}</td></tr>`).join("")||`<tr><td colspan="9" class="empty">Aún no hay movimientos.</td></tr>`}</tbody></table></div></div>`}};
+V.contabilidad={t:"Contabilidad",s:()=>"Pólizas generadas automáticamente desde cada documento · balanza de comprobación",body(){
+ const tabs=`<div class="tabs"><button data-ctab="polizas" class="${cTab==="polizas"?"on":""}">Libro diario</button><button data-ctab="balanza" class="${cTab==="balanza"?"on":""}">Balanza de comprobación</button></div>`;
+ const nm=c=>(S.cuentas.find(x=>num(x.cuenta)===c)||{}).nombre||"";
+ if(cTab==="balanza")return tabs+`<div class="tw"><table><thead><tr><th>Cuenta</th><th>Nombre</th><th>Tipo</th><th class="n">Cargos</th><th class="n">Abonos</th><th class="n">Saldo</th></tr></thead><tbody>${C.bal.map(b=>`<tr><td class="folio">${esc(b.cuenta)}</td><td>${esc(b.nombre)}</td><td>${esc(b.tipo)}</td><td class="n">${money(b.cargos)}</td><td class="n">${money(b.abonos)}</td><td class="n"><b>${money(b.saldo)}</b></td></tr>`).join("")}<tr class="tot"><td></td><td>Totales</td><td></td><td class="n">${money(C.tc)}</td><td class="n">${money(C.ta)}</td><td>${C.cuadra?tag("Cuadra","ok"):tag("No cuadra","bad")}</td></tr></tbody></table></div>`;
+ const q=polFilter.toLowerCase();const rows=C.J.filter(j=>!q||(j.doc+" "+j.tipo+" "+j.concepto+" "+j.cuenta).toLowerCase().includes(q));
+ return tabs+`<div class="split"><div style="flex:1;max-width:360px"><label for="polq">Buscar póliza (folio, tipo o concepto)</label><input id="polq" type="search" value="${esc(polFilter)}" placeholder="Ej.: F-0011"></div><span class="pill">${rows.length} líneas · cargos ${money0(C.tc)} = abonos ${money0(C.ta)} ${C.cuadra?"✓":"✗"}</span></div><div class="tw"><table class="nw"><thead><tr><th>Documento</th><th>Fecha</th><th>Tipo</th><th>Cuenta</th><th>Concepto</th><th class="n">Cargo</th><th class="n">Abono</th></tr></thead><tbody id="polBody">${polRows(rows,nm)}</tbody></table></div>`}};
+function polRows(rows,nm){return rows.map(j=>`<tr${rowCls(j.doc)}><td class="folio">${esc(j.doc)}</td><td>${fdate(j.fecha)}</td><td>${esc(j.tipo)}</td><td>${esc(j.cuenta+" "+nm(j.cuenta))}</td><td>${esc(j.concepto)}</td><td class="n">${j.cargo?money(j.cargo):""}</td><td class="n">${j.abono?money(j.abono):""}</td></tr>`).join("")||`<tr><td colspan="7" class="empty">Sin resultados.</td></tr>`}
+V.reportes={t:"Reportes",s:()=>"Estado de resultados, balance general y ventas · sin captura adicional",body(){const e=C.er,b=C.bg;const R=(l,v,h)=>`<tr class="${h?"h":""}"><td>${esc(l)}</td><td class="n">${money(v)}</td></tr>`;
+ const vc=S.clientes.slice().sort(byKey("codigo")).map(c=>{const vs=C.ventas.filter(v=>v.cliente===c.codigo);return[c.nombre,vs.length,vs.reduce((a,v)=>a+v.subtotal,0),vs.filter(v=>!v.cobrada).reduce((a,v)=>a+v.total,0)]});
+ return `<div class="grid two"><div class="card"><h2>Estado de resultados</h2><table class="stmt" style="margin-top:8px"><tbody>${R("Ventas netas",e.ventas,1)}${R("(−) Costo de materiales vendidos",e.cmv)}${R("(−) Mano de obra directa",e.mod)}${R("(−) Gastos de fabricación",e.gf)}<tr class="tot"><td>Utilidad bruta · ${pct(e.mb)}</td><td class="n">${money(e.ub)}</td></tr>${R("(−) Sueldos de administración y ventas",e.gadm)}${R("(−) Renta",e.renta)}${R("(−) Fletes y envíos",e.fletes)}${R("(−) Servicios",e.serv)}<tr class="tot"><td>Utilidad de operación · ${pct(e.mo)}</td><td class="n">${money(e.uo)}</td></tr></tbody></table></div>
+ <div class="card"><h2>Balance general</h2><table class="stmt" style="margin-top:8px"><tbody>${R("Bancos",b.bancos)}${R("Clientes",b.clientes)}${R("IVA acreditable",b.ivaA)}${R("Inventario de materias primas",b.invMP)}${R("Inventario de producto terminado",b.invPT)}${R("Maquinaria y equipo",b.maq)}<tr class="tot"><td>Total activo</td><td class="n">${money(b.activo)}</td></tr>${R("Proveedores",b.prov)}${R("IVA trasladado",b.ivaT)}${R("Capital social",b.capital)}${R("Utilidad del ejercicio",e.uo)}<tr class="tot"><td>Total pasivo + capital</td><td class="n">${money(b.pc)}</td></tr></tbody></table><p class="note">${C.bgCuadra?tag("El balance cuadra","ok"):tag("El balance no cuadra","bad")}</p></div></div>
+ <div class="section"><h2>Ventas por cliente</h2><div class="tw" style="margin-top:10px"><table><thead><tr><th>Cliente</th><th class="n">Facturas</th><th class="n">Ventas sin IVA</th><th class="n">Por cobrar con IVA</th></tr></thead><tbody>${vc.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${money(r[2])}</td><td class="n">${money(r[3])}</td></tr>`).join("")}</tbody></table></div></div>
+ <div class="section"><h2>Antes vs. después del ERP</h2><div class="tw" style="margin-top:10px"><table><thead><tr><th>Aspecto</th><th class="n">Antes</th><th class="n">Después</th><th>Cómo lo logra el sistema</th></tr></thead><tbody>
+ <tr><td>Veces que se captura una venta</td><td class="n">3</td><td class="n">1</td><td>La factura mueve inventario y genera la póliza</td></tr><tr><td>Días para cerrar el mes</td><td class="n">10</td><td class="n">1</td><td>Pólizas automáticas y estados al instante</td></tr><tr><td>Horas para saber existencias</td><td class="n">24</td><td class="n">0</td><td>Inventario en tiempo real</td></tr><tr><td>Errores de captura al mes</td><td class="n">~25</td><td class="n">~3</td><td>Catálogos, validaciones y folios automáticos</td></tr><tr><td>Ventas sin stock</td><td class="n">Sí</td><td class="n">No</td><td>La factura se bloquea si no hay existencia</td></tr></tbody></table></div><p class="note">“Antes”: diagnóstico supuesto de la empresa ficticia. “Después”: comportamiento del prototipo.</p></div>`}};
+V.maestros={t:"Datos maestros",s:()=>"Catálogos que comparten todos los módulos",body(){
+ const tabs=[["clientes","Clientes"],["proveedores","Proveedores"],["productos","Productos"],["cuentas","Catálogo de cuentas"],["empleados","Empleados"]];
+ const head=`<div class="tabs">${tabs.map(([k,l])=>`<button data-mtab="${k}" class="${mTab===k?"on":""}">${l} (${S[k].length})</button>`).join("")}</div>`;
+ let t="";
+ if(mTab==="clientes")t=`${canWrite?`<div class="card formcard" style="margin-bottom:14px"><h2>Agregar cliente</h2><form class="f" id="frmCli"><div><label for="ncNom">Razón social</label><input id="ncNom" required maxlength="80"></div><div><label for="ncRfc">RFC</label><input id="ncRfc" required maxlength="13"></div><div><label for="ncCiu">Ciudad</label><input id="ncCiu" required maxlength="40"></div><div><label for="ncLim">Límite de crédito</label><input id="ncLim" type="number" min="0" value="100000"></div><div><button class="pri">Guardar cliente</button></div></form></div>`:""}<div class="tw"><table><thead><tr><th>Código</th><th>Razón social</th><th>RFC</th><th>Ciudad</th><th>Contacto</th><th class="n">Días crédito</th><th class="n">Límite</th><th></th></tr></thead><tbody>${S.clientes.slice().sort(byKey("codigo")).map(c=>`<tr${rowCls(c.codigo)}><td class="folio">${esc(c.codigo)}</td><td>${esc(c.nombre)}</td><td>${esc(c.rfc)}</td><td>${esc(c.ciudad)}</td><td>${esc(c.contacto||"—")}</td><td class="n">${qty(c.dias)}</td><td class="n">${money0(c.limite)}</td><td>${delBtn("clientes",c.codigo)}</td></tr>`).join("")}</tbody></table></div>`;
+ if(mTab==="proveedores")t=`<div class="tw"><table><thead><tr><th>Código</th><th>Razón social</th><th>RFC</th><th>Ciudad</th><th>Insumo</th><th class="n">Días crédito</th><th class="n">Entrega (días)</th></tr></thead><tbody>${S.proveedores.slice().sort(byKey("codigo")).map(c=>`<tr><td class="folio">${esc(c.codigo)}</td><td>${esc(c.nombre)}</td><td>${esc(c.rfc)}</td><td>${esc(c.ciudad)}</td><td>${esc(c.insumo)}</td><td class="n">${qty(c.dias)}</td><td class="n">${qty(c.entrega)}</td></tr>`).join("")}</tbody></table></div>`;
+ if(mTab==="productos")t=`<div class="tw"><table><thead><tr><th>Código</th><th>Descripción</th><th>Tipo</th><th>Unidad</th><th class="n">Costo estándar</th><th class="n">Precio de venta</th><th class="n">Inv. inicial</th><th class="n">Reorden</th><th>Proveedor</th></tr></thead><tbody>${S.productos.slice().sort(byKey("codigo")).map(p=>`<tr><td class="folio">${esc(p.codigo)}</td><td>${esc(p.nombre)}</td><td>${esc(p.tipo)}</td><td>${esc(p.unidad)}</td><td class="n">${money(C.cost(p.codigo))}</td><td class="n">${p.tipo==="PT"?money(p.precio):"—"}</td><td class="n">${qty(p.inicial)}</td><td class="n">${qty(p.reorden)}</td><td>${esc(p.proveedor||"Fabricación propia")}</td></tr>`).join("")}</tbody></table></div><p class="note">El costo de los productos terminados se calcula con su lista de materiales (ver Producción).</p>`;
+ if(mTab==="cuentas")t=`<div class="tw"><table><thead><tr><th>Cuenta</th><th>Nombre</th><th>Tipo</th><th>Naturaleza</th></tr></thead><tbody>${S.cuentas.slice().sort(byKey("cuenta")).map(c=>`<tr><td class="folio">${esc(c.cuenta)}</td><td>${esc(c.nombre)}</td><td>${esc(c.tipo)}</td><td>${esc(c.naturaleza)}</td></tr>`).join("")}</tbody></table></div>`;
+ if(mTab==="empleados")t=`<div class="tw"><table><thead><tr><th>No.</th><th>Nombre</th><th>Puesto</th><th>Departamento</th><th>Ingreso</th><th class="n">Sueldo mensual</th></tr></thead><tbody>${S.empleados.slice().sort(byKey("no")).map(e=>`<tr><td class="folio">${esc(e.no)}</td><td>${esc(e.nombre)}</td><td>${esc(e.puesto)}</td><td>${esc(e.depto)}</td><td>${fdate(e.ingreso)}</td><td class="n">${money0(e.sueldo)}</td></tr>`).join("")}<tr class="tot"><td></td><td>Nómina mensual</td><td></td><td>Producción ${money0(C.nomP)} · Admón. ${money0(C.nomA)}</td><td></td><td class="n">${money0(C.nomP+C.nomA)}</td></tr></tbody></table></div>`;
+ return head+t}};
+V.modelo={t:"Base de datos",s:()=>"Base de datos PostgreSQL en Supabase: tablas, campos, relaciones y registros guardados",body(){
+ const M=[["config","Configuración de la empresa","id, nombre, periodo, iva, bancos_inicial, maquinaria, fecha_apertura"],["clientes","Maestro de clientes","codigo, nombre, rfc, ciudad, contacto, dias, limite"],["proveedores","Maestro de proveedores","codigo, nombre, rfc, ciudad, insumo, dias, entrega"],["productos","Materias primas y productos terminados","codigo, nombre, tipo, unidad, costo, precio, inicial, reorden, proveedor"],["bom","Listas de materiales (una fila por material)","producto → productos, material → productos, cantidad"],["cuentas","Catálogo de cuentas","cuenta, nombre, tipo, naturaleza"],["empleados","Maestro de empleados","no, nombre, puesto, depto, ingreso, sueldo"],["compras","Órdenes de compra","folio, fecha, proveedor → proveedores, producto → productos, cantidad, costo"],["recepciones","Entradas de almacén","folio, fecha, oc → compras, cantidad"],["produccion","Órdenes de producción","folio, fecha, producto → productos, cantidad"],["ventas","Facturas","folio, fecha, cliente → clientes, producto → productos, cantidad, precio"],["tesoreria","Cobros, pagos y gastos","folio, fecha, tipo, referencia → ventas/compras, cuenta → cuentas, concepto, importe"]];
+ const total=COLS.reduce((a,c)=>a+S[c].length,0);
+ const sample=(S.ventas.slice().sort(byKey("folio")).pop());
+ return `<div class="grid kpis"><div class="card kpi"><div class="lab">Tablas</div><div class="val">${COLS.length}</div></div><div class="card kpi"><div class="lab">Registros guardados</div><div class="val">${total}</div></div><div class="card kpi"><div class="lab">Pólizas derivadas</div><div class="val">${C.J.length}</div><div class="meta">se calculan, no se capturan</div></div></div>
+ <div class="section tw"><table><thead><tr><th>Tabla</th><th>Contenido</th><th>Campos (→ relación)</th><th class="n">Registros</th></tr></thead><tbody>${M.map(([c,d,f])=>`<tr><td class="folio">${esc(c)}</td><td>${esc(d)}</td><td>${esc(f)}</td><td class="n">${S[c].length}</td></tr>`).join("")}</tbody></table></div>
+ ${sample?`<div class="card section"><h2>Ejemplo: registro guardado de la última factura</h2><pre class="json">${esc(JSON.stringify(Object.fromEntries(Object.entries(sample).filter(([k])=>k!=="_id")),null,2))}</pre><p class="note">Fila guardada en la tabla <b>ventas</b>. La factura solo guarda lo esencial. El IVA, el total, el costo, la salida de inventario y las pólizas se calculan a partir de este registro y de los datos maestros.</p></div>`:""}`}};
+
+/* ---------- render ---------- */
+function render(full,onlyPol){
+ if(!loaded.size)return;compute();
+ const v=V[route]||V.inicio;$("#title").textContent=v.t;$("#subtitle").innerHTML=v.s();
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===route));
+ if(full){$("#formArea").innerHTML=v.form&&canWrite?F[v.form].html():"";}
+ if(onlyPol&&route==="contabilidad"&&cTab==="polizas"&&$("#polBody")){const q=polFilter.toLowerCase();const nm=c=>(S.cuentas.find(x=>num(x.cuenta)===c)||{}).nombre||"";$("#polBody").innerHTML=polRows(C.J.filter(j=>!q||(j.doc+" "+j.tipo+" "+j.concepto+" "+j.cuenta).toLowerCase().includes(q)),nm)}
+ else{const ae=document.activeElement&&document.activeElement.id;$("#body").innerHTML=v.body();if(ae==="polq"){const i=$("#polq");i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+ if(v.form&&canWrite&&$("#frm"))F[v.form].update();
+}
+function go(){const h=location.hash.replace("#","");route=V[h]?h:"inicio";render(true);window.scrollTo(0,0)}
+window.addEventListener("hashchange",go);
+
+/* ---------- eventos ---------- */
+document.addEventListener("input",e=>{if(e.target.id==="polq"){polFilter=e.target.value;render(false,true);return}const v=V[route];if(v&&v.form&&e.target.closest("#frm"))F[v.form].update(e)});
+document.addEventListener("change",e=>{const v=V[route];if(v&&v.form&&e.target.closest("#frm"))F[v.form].update(e)});
+document.addEventListener("submit",async e=>{e.preventDefault();
+ if(e.target.id==="frm"){const v=V[route],b=$("#fbtn");if(b.disabled)return;b.disabled=true;await F[v.form].submit();F[v.form].update()}
+ if(e.target.id==="frmCli"){const code=nextFolio(S.clientes.map(c=>({folio:c.codigo})),"CLI-",2);if(await save("clientes",code,{codigo:code,nombre:$("#ncNom").value.trim(),rfc:$("#ncRfc").value.trim().toUpperCase(),ciudad:$("#ncCiu").value.trim(),contacto:"",dias:30,limite:num($("#ncLim").value)},`Cliente ${code} agregado`))e.target.reset()}});
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-mtab]");if(t){mTab=t.dataset.mtab;render(false);return}
+ const c=e.target.closest("[data-ctab]");if(c){cTab=c.dataset.ctab;render(false);return}
+ const d=e.target.closest("[data-del]");if(!d)return;const col=d.dataset.del,id=d.dataset.id;let why="";
+ if(col==="compras"){if(C.recepciones.some(r=>r.oc===id))why="Esta orden ya tiene recepciones; elimínalas primero.";else if(C.OC[id]&&C.OC[id].pagada)why="Esta orden ya está pagada; elimina primero el pago."}
+ if(col==="recepciones"){const r=C.recepciones.find(x=>x.folio===id);if(r&&C.I[r.producto]&&C.I[r.producto].ex-num(r.cantidad)<0)why="Esa materia prima ya se consumió; el inventario quedaría negativo."}
+ if(col==="produccion"){const o=C.produccion.find(x=>x.folio===id);if(o&&C.I[o.producto]&&C.I[o.producto].ex-num(o.cantidad)<0)why="Esos productos ya se vendieron; el inventario quedaría negativo."}
+ if(col==="ventas"&&C.V[id]&&C.V[id].cobrada)why="Esta factura ya está cobrada; elimina primero el cobro en Tesorería."
+ if(col==="clientes"&&C.ventas.some(v=>v.cliente===id))why="Este cliente tiene facturas; no se puede eliminar.";
+ if(why){toast(why,true);return}
+ confirmBox("¿Eliminar "+id+"?","El registro se borrará de la base de datos y el inventario, las pólizas y los reportes se recalcularán.",()=>remove(col,id,id+" eliminado"));
+});
+
+/* ---------- conexión a la base de datos ---------- */
+function pill(cls,text){const p=$("#dbpill");p.className="pill "+cls;p.lastElementChild.textContent=text}
+let lastSig="",failCount=0;
+async function load(){
+ const rows=await Promise.all(COLS.map(t=>api("GET",t+"?select=*")));
+ const next={};COLS.forEach((t,k)=>next[t]=rows[k]||[]);
+ next.config=next.config.map(c=>({_id:c.id,nombre:c.nombre,ciudad:c.ciudad,periodo:c.periodo,iva:c.iva,bancosInicial:c.bancos_inicial,maquinaria:c.maquinaria,fechaApertura:c.fecha_apertura}));
+ const g={};next.bom.forEach(b=>{(g[b.producto]=g[b.producto]||{})[b.material]=num(b.cantidad)});next.bom=Object.entries(g).map(([producto,materiales])=>({producto,materiales}));
+ const sig=JSON.stringify(next);failCount=0;
+ const n=COLS.reduce((a,c)=>a+next[c].length,0);pill("ok",`Conectado a Supabase · ${n} registros`);
+ if(sig===lastSig)return;lastSig=sig;COLS.forEach(c=>S[c]=next[c]);COLS.forEach(c=>loaded.add(c));
+ if(n===0){$("#body").innerHTML='<div class="card empty">La base de datos está vacía. Corre el archivo supabase_schema.sql en el editor SQL de Supabase.</div>';return}
+ const first=!render.done;render.done=true;render(first);
+}
+async function start(){
+ const cfg=window.ERP_CONFIG||{};
+ if(!cfg.supabaseUrl||!cfg.supabaseKey||/PEGA_AQUI/.test(cfg.supabaseUrl+cfg.supabaseKey)){pill("bad","Falta configurar Supabase");$("#body").innerHTML='<div class="card"><h2>Falta conectar la base de datos</h2><p style="margin-top:8px">Abre el archivo <b>config.js</b> y pega la <b>Project URL</b> y la <b>clave publishable</b> (o anon) de tu proyecto de Supabase. Los pasos están en la guía incluida.</p></div>';return}
+ try{await load()}catch(e){pill("bad","Sin conexión con Supabase");$("#body").innerHTML='<div class="card empty">'+esc(why(e))+'</div>';}
+ setInterval(async()=>{if(document.hidden)return;try{await load()}catch(e){if(++failCount>=2)pill("bad","Sin conexión con Supabase · reintentando")}},5000);
+}
+start();
+}
+</script>
+</body>
+</html>
