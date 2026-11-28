@@ -1,11 +1,4 @@
-# Roble Fino ERP — Guía para publicarlo en GitHub Pages con Supabase
 
-Esta versión de la app no depende de claude.ai. Cualquier persona la abre con una liga normal (por ejemplo `https://tu-usuario.github.io/roble-fino-erp/`) y todos comparten la misma base de datos. Lo que alguien captura, los demás lo ven en unos 5 segundos.
-
-- **Supabase** guarda los datos en una base PostgreSQL gratuita.
-- **GitHub Pages** publica la página gratis.
-
-Tiempo estimado: 20 minutos. Solo una persona del equipo necesita hacerlo.
 
 ## Archivos
 
